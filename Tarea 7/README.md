@@ -44,10 +44,15 @@ Los datos se guardan automáticamente en `datos\datos.json`, dentro de la carpet
 `datos` junto al ejecutable, después de cada operación. La carpeta se crea
 automáticamente si no existe.
 
-La interfaz usa un tema oscuro con bordes redondeados, acentos azules y fuente
-Consolas. Todos los botones permanecen disponibles: si una acción necesita un
-cliente o préstamo seleccionado, la barra de estado lo indica en lugar de dejar
-el botón desactivado.
+La interfaz usa un tema oscuro monocroma con negro absoluto, bordes redondeados,
+una barra de título propia, fuente Consolas y botones que responden al primer
+clic. El panel de préstamos muestra una tabla de 6 columnas y una tarjeta de
+detalle del préstamo seleccionado. Todos los botones permanecen disponibles: si
+una acción necesita un cliente o préstamo seleccionado, la barra de estado lo
+indica en lugar de dejar el botón desactivado.
+
+Atajos: `Ctrl+N` nuevo cliente, `Ctrl+Shift+N` nuevo préstamo, `F2` editar,
+`Ctrl+R` reporte de pagos, `Enter` abrir el préstamo seleccionado, `Tab` navegar.
 
 ## Funcionalidad
 
@@ -60,6 +65,8 @@ el botón desactivado.
 - Se crean para el cliente seleccionado.
 - Datos: vehículo, valor del vehículo (informativo), precio, avance del cliente,
   meses a pagar, porcentaje de interés anual y fecha de inicio (`DD/MM/AAAA`).
+- Los montos aceptan formatos como `520000`, `520,000`, `520.000`,
+  `520,000.50` o `520.000,50`; se muestran con separador de miles.
 - El monto financiado es `precio - avance`.
 
 ### Cálculo del plan de pagos (cuota fija con amortización)

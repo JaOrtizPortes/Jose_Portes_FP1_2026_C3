@@ -5,6 +5,7 @@
 
 /* Utilidades de texto, numeros y fechas. */
 
+/* Acepta 520000, 520,000, 520.000, 520,000.50 y 520.000,50. */
 double parse_double(const char *s, int *ok);
 int parse_int(const char *s, int *ok);
 double redondear2(double v);

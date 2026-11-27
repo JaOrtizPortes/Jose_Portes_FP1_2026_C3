@@ -6,6 +6,7 @@
 #endif
 
 #include <windows.h>
+#include <windowsx.h>
 #include <commctrl.h>
 #include <uxtheme.h>
 
@@ -31,27 +32,33 @@
 #define TXT_REP  L"VentanaReporte"
 #define TXT_CONF L"DialogoConfirmar"
 
-#define C_FONDO        RGB(0x0C, 0x0C, 0x0C)
-#define C_PANEL        RGB(0x16, 0x16, 0x16)
-#define C_SUBTLE       RGB(0x1A, 0x1A, 0x1A)
-#define C_HOVER        RGB(0x24, 0x24, 0x24)
-#define C_BORDE        RGB(0x2E, 0x2E, 0x2E)
-#define C_BORDE_FUERTE RGB(0x4B, 0x4B, 0x4B)
-#define C_DESHABILITADO RGB(0x6A, 0x6A, 0x6A)
-#define C_MUTED        RGB(0x8F, 0x8F, 0x8F)
-#define C_CUERPO       RGB(0xAE, 0xAE, 0xAE)
-#define C_ENFASIS      RGB(0xDB, 0xDB, 0xDB)
-#define C_TITULO       RGB(0xFA, 0xFA, 0xFA)
-#define C_ACENTO       RGB(0x6B, 0x8F, 0xFF)
-#define C_ACENTO_HOVER RGB(0x87, 0xA3, 0xFF)
-#define C_PELIGRO      RGB(0xFF, 0x6B, 0x6B)
-#define C_PELIGRO_HOVER RGB(0x3A, 0x21, 0x21)
-#define C_PELIGRO_SUAVE RGB(0x2A, 0x1A, 0x1A)
+#define C_FONDO        RGB(0x00, 0x00, 0x00)
+#define C_PANEL        RGB(0x07, 0x07, 0x07)
+#define C_SUBTLE       RGB(0x0D, 0x0D, 0x0D)
+#define C_HOVER        RGB(0x18, 0x18, 0x18)
+#define C_BORDE        RGB(0x1E, 0x1E, 0x1E)
+#define C_BORDE_FUERTE RGB(0x3A, 0x3A, 0x3A)
+#define C_DESHABILITADO RGB(0x5A, 0x5A, 0x5A)
+#define C_MUTED        RGB(0x80, 0x80, 0x80)
+#define C_CUERPO       RGB(0xB4, 0xB4, 0xB4)
+#define C_ENFASIS      RGB(0xDC, 0xDC, 0xDC)
+#define C_TITULO       RGB(0xFF, 0xFF, 0xFF)
+#define C_ACENTO       RGB(0xF2, 0xF2, 0xF2)
+#define C_ACENTO_HOVER RGB(0xD8, 0xD8, 0xD8)
+#define C_PELIGRO      RGB(0xE0, 0x6C, 0x6C)
+#define C_PELIGRO_HOVER RGB(0x3A, 0x12, 0x12)
+#define C_PELIGRO_SUAVE RGB(0x1A, 0x08, 0x08)
 
-#define ANCHO_INICIAL 1240
-#define ALTO_INICIAL   780
-#define ANCHO_MINIMO  1160
-#define ALTO_MINIMO    700
+#define ANCHO_INICIAL 1360
+#define ALTO_INICIAL   820
+#define ANCHO_MINIMO  1180
+#define ALTO_MINIMO    720
+
+#define TITLEBAR_H       68
+#define TITLEBAR_MODAL_H 40
+#define TITLEBAR_REP_H   44
+#define BTN_TITULO_W     46
+#define BTN_TITULO_H     30
 
 #define ID_LISTA_CLIENTES   101
 #define ID_LISTA_PRESTAMOS  102
@@ -62,31 +69,43 @@
 #define ID_BTN_PRE_ADD      107
 #define ID_BTN_PRE_REP      108
 #define ID_BTN_PRE_DEL      109
+#define ID_BTN_MIN          110
+#define ID_BTN_MAX          111
+#define ID_BTN_CLOSE        112
 
 #define ID_FORM_ACEPTAR     201
 #define ID_FORM_CANCELAR    202
+#define ID_FORM_CERRAR      203
 #define ID_FORM_EDIT_BASE   300
 
 #define ID_CONF_ACEPTAR     401
 #define ID_CONF_CANCELAR    402
+#define ID_CONF_CERRAR      403
 
 #define ID_REP_EDIT         501
 #define ID_REP_COPIAR       502
 #define ID_REP_CERRAR       503
+#define ID_REP_MIN          504
+#define ID_REP_MAX          505
+#define ID_REP_CLOSE        506
 
 #define PROP_TIPO    "tipoBoton"
 #define PROP_HOVER   "hoverBoton"
 #define PROP_PRESSED "pressedBoton"
+#define PROP_FONDO   "fondoBoton"
 
 typedef enum {
     BTN_PRIMARIO = 1,
     BTN_SECUNDARIO,
-    BTN_PELIGRO
+    BTN_PELIGRO,
+    BTN_TITULO,
+    BTN_CERRAR
 } TipoBoton;
 
 typedef struct {
     RECT panel;
     RECT lista;
+    RECT detalle;
     int  botonY;
     int  anchoCols[8];
 } PanelLayout;
@@ -102,6 +121,9 @@ static HWND hBtnCliRep;
 static HWND hBtnPreAdd;
 static HWND hBtnPreRep;
 static HWND hBtnPreDel;
+static HWND hBtnMin;
+static HWND hBtnMax;
+static HWND hBtnClose;
 
 static PanelLayout layCli;
 static PanelLayout layPre;
@@ -133,12 +155,12 @@ static COLORREF statusColor = C_MUTED;
 static int refrescando = 0;
 static HMODULE g_uxtheme = NULL;
 
-static const char *TIT_CLI[3] = { "ID", "NOMBRE", "IDENTIFICACION" };
+static const char *TIT_CLI[3] = { "ID", "NOMBRE", "IDENTIFICACIÓN" };
 static const int   ALIN_CLI[3] = { 0, 0, 0 };
-static const char *TIT_PRE[8] = {
-    "ID", "VEHÍCULO", "PRECIO", "AVANCE", "FINANCIADO", "MESES", "TASA", "CUOTA"
+static const char *TIT_PRE[6] = {
+    "ID", "VEHÍCULO", "FINANCIADO", "MESES", "TASA", "CUOTA"
 };
-static const int ALIN_PRE[8] = { 0, 0, 1, 1, 1, 1, 1, 1 };
+static const int ALIN_PRE[6] = { 0, 0, 1, 1, 1, 1 };
 
 /* ------------------------------------------------------------------ */
 /* Fuentes, pinceles y utilidades de dibujo                           */
@@ -156,11 +178,11 @@ static void crear_recursos_graficos(void)
 {
     fMarca   = crear_fuente(22, FW_NORMAL);
     fTitulo  = crear_fuente(17, FW_NORMAL);
-    fCuerpo  = crear_fuente(13, FW_NORMAL);
-    fLista   = crear_fuente(13, FW_NORMAL);
-    fMini    = crear_fuente(11, FW_NORMAL);
-    fValor   = crear_fuente(16, FW_NORMAL);
-    fReporte = crear_fuente(13, FW_NORMAL);
+    fCuerpo  = crear_fuente(14, FW_NORMAL);
+    fLista   = crear_fuente(14, FW_NORMAL);
+    fMini    = crear_fuente(12, FW_NORMAL);
+    fValor   = crear_fuente(17, FW_NORMAL);
+    fReporte = crear_fuente(14, FW_NORMAL);
 
     brFondo        = CreateSolidBrush(C_FONDO);
     brPanel        = CreateSolidBrush(C_PANEL);
@@ -367,8 +389,10 @@ static void titulo_oscuro(HWND hwnd)
     PFN_DwmSetWindowAttribute set;
     BOOL activo = TRUE;
     COLORREF cap = C_FONDO;
-    COLORREF borde = C_BORDE;
     COLORREF texto = C_TITULO;
+    DWORD sinBorde = 0xFFFFFFFE; /* DWMWA_COLOR_NONE */
+    int pref = 2;
+    LONG_PTR exStyle;
 
     if (!dwm) return;
     set = (PFN_DwmSetWindowAttribute)(void *)GetProcAddress(dwm, "DwmSetWindowAttribute");
@@ -376,10 +400,19 @@ static void titulo_oscuro(HWND hwnd)
         set(hwnd, 20, &activo, sizeof activo);
         set(hwnd, 19, &activo, sizeof activo);
         set(hwnd, 35, &cap, sizeof cap);
-        set(hwnd, 34, &borde, sizeof borde);
+        set(hwnd, 34, &sinBorde, sizeof sinBorde); /* DWMWA_BORDER_COLOR */
         set(hwnd, 36, &texto, sizeof texto);
+        set(hwnd, 33, &pref, sizeof pref); /* DWMWA_WINDOW_CORNER_PREFERENCE */
     }
     FreeLibrary(dwm);
+
+    exStyle = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+    exStyle &= ~(WS_EX_WINDOWEDGE | WS_EX_DLGMODALFRAME | WS_EX_CLIENTEDGE);
+    SetWindowLongPtrW(hwnd, GWL_EXSTYLE, exStyle);
+    SetWindowTheme(hwnd, L"DarkMode_Explorer", NULL);
+    SetWindowPos(hwnd, NULL, 0, 0, 0, 0,
+                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE |
+                 SWP_FRAMECHANGED);
 }
 
 /* ------------------------------------------------------------------ */
@@ -396,19 +429,22 @@ static LRESULT CALLBACK ProcBoton(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp,
     case WM_LBUTTONDOWN:
         if (IsWindowEnabled(hwnd)) {
             SetPropA(hwnd, PROP_PRESSED, (HANDLE)1);
-            SetCapture(hwnd);
             InvalidateRect(hwnd, NULL, FALSE);
         }
         break;
 
     case WM_LBUTTONUP:
         RemovePropA(hwnd, PROP_PRESSED);
-        if (GetCapture() == hwnd) ReleaseCapture();
         InvalidateRect(hwnd, NULL, FALSE);
         break;
 
     case WM_CAPTURECHANGED:
         RemovePropA(hwnd, PROP_PRESSED);
+        InvalidateRect(hwnd, NULL, FALSE);
+        break;
+
+    case WM_SETFOCUS:
+    case WM_KILLFOCUS:
         InvalidateRect(hwnd, NULL, FALSE);
         break;
 
@@ -442,6 +478,7 @@ static LRESULT CALLBACK ProcBoton(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp,
         RemovePropA(hwnd, PROP_HOVER);
         RemovePropA(hwnd, PROP_PRESSED);
         RemovePropA(hwnd, PROP_TIPO);
+        RemovePropA(hwnd, PROP_FONDO);
         break;
     }
     return DefSubclassProc(hwnd, msg, wp, lp);
@@ -450,26 +487,38 @@ static LRESULT CALLBACK ProcBoton(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp,
 static void dibujar_boton(const DRAWITEMSTRUCT *dis)
 {
     RECT r = dis->rcItem;
-    RECT fr;
     wchar_t texto[160];
-    COLORREF fondo, colorTexto, borde;
+    COLORREF fondo, colorTexto, borde, fondoBase;
     int tipo = (int)(INT_PTR)GetPropA(dis->hwndItem, PROP_TIPO);
     int hover = GetPropA(dis->hwndItem, PROP_HOVER) != NULL;
     int pressed = GetPropA(dis->hwndItem, PROP_PRESSED) != NULL;
     int deshabilitado = (dis->itemState & ODS_DISABLED) != 0;
+    int esTitulo = (tipo == BTN_TITULO || tipo == BTN_CERRAR);
+    HFONT fuente = (tipo == BTN_CERRAR) ? fTitulo : fCuerpo;
+
+    fondoBase = (COLORREF)(INT_PTR)GetPropA(dis->hwndItem, PROP_FONDO);
+    FillRect(dis->hDC, &dis->rcItem, brush_color(fondoBase));
 
     if (deshabilitado) {
         fondo = C_SUBTLE;
         colorTexto = C_DESHABILITADO;
         borde = C_BORDE;
     } else if (tipo == BTN_PRIMARIO) {
-        fondo = hover ? C_ACENTO_HOVER : C_ACENTO;
-        colorTexto = C_FONDO;
-        borde = pressed ? C_TITULO : fondo;
+        fondo = pressed ? C_HOVER : (hover ? C_SUBTLE : C_FONDO);
+        colorTexto = C_TITULO;
+        borde = pressed ? C_ACENTO : C_TITULO;
     } else if (tipo == BTN_PELIGRO) {
-        fondo = pressed ? C_PELIGRO : (hover ? C_PELIGRO_SUAVE : C_PANEL);
-        colorTexto = pressed ? C_FONDO : C_PELIGRO;
+        fondo = (hover || pressed) ? C_PELIGRO_SUAVE : C_FONDO;
+        colorTexto = C_PELIGRO;
         borde = (hover || pressed) ? C_PELIGRO : C_BORDE;
+    } else if (tipo == BTN_TITULO) {
+        fondo = (hover || pressed) ? C_HOVER : C_FONDO;
+        colorTexto = (hover || pressed) ? C_TITULO : C_MUTED;
+        borde = fondo;
+    } else if (tipo == BTN_CERRAR) {
+        fondo = (hover || pressed) ? C_PELIGRO_SUAVE : C_FONDO;
+        colorTexto = (hover || pressed) ? C_PELIGRO : C_MUTED;
+        borde = fondo;
     } else {
         fondo = (hover || pressed) ? C_HOVER : C_SUBTLE;
         colorTexto = C_ENFASIS;
@@ -477,26 +526,25 @@ static void dibujar_boton(const DRAWITEMSTRUCT *dis)
     }
 
     if (pressed && !deshabilitado) OffsetRect(&r, 0, 1);
-    redondear(dis->hDC, r, fondo, borde, 16);
-
-    if ((dis->itemState & ODS_FOCUS) && !deshabilitado) {
-        fr = r;
-        InflateRect(&fr, -4, -4);
-        redondear(dis->hDC, fr, (COLORREF)-1, C_ACENTO, 12);
-    }
+    redondear(dis->hDC, r, fondo, borde, esTitulo ? 8 : 16);
 
     GetWindowTextW(dis->hwndItem, texto, (int)(sizeof texto / sizeof texto[0]));
-    dibujar_texto_rect_w(dis->hDC, fCuerpo, colorTexto, r, texto,
+    dibujar_texto_rect_w(dis->hDC, fuente, colorTexto, r, texto,
                          DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
 }
 
-static HWND crear_boton(HWND parent, int id, const char *texto, TipoBoton tipo)
+static HWND crear_boton(HWND parent, int id, const char *texto, TipoBoton tipo,
+                        COLORREF fondo)
 {
-    HWND b = CreateWindowExW(0, L"BUTTON", a_ancho(texto),
-                             WS_CHILD | WS_VISIBLE | WS_TABSTOP | BS_OWNERDRAW,
-                             0, 0, 10, 10, parent, (HMENU)(INT_PTR)id, hInst, NULL);
+    DWORD estilo = WS_CHILD | WS_VISIBLE | BS_OWNERDRAW;
+    HWND b;
+
+    if (tipo != BTN_TITULO && tipo != BTN_CERRAR) estilo |= WS_TABSTOP;
+    b = CreateWindowExW(0, L"BUTTON", a_ancho(texto), estilo,
+                        0, 0, 10, 10, parent, (HMENU)(INT_PTR)id, hInst, NULL);
     if (!b) return NULL;
     SetPropA(b, PROP_TIPO, (HANDLE)(INT_PTR)tipo);
+    SetPropA(b, PROP_FONDO, (HANDLE)(INT_PTR)fondo);
     SendMessage(b, WM_SETFONT, (WPARAM)fCuerpo, TRUE);
     SetWindowSubclass(b, ProcBoton, 1, 0);
     return b;
@@ -533,6 +581,60 @@ static void centrar(HWND hwnd)
     SetWindowPos(hwnd, NULL, rc.left + (w - ww) / 2, rc.top + (h - hh) / 2,
                  0, 0, SWP_NOSIZE | SWP_NOZORDER);
 }
+
+/* ------------------------------------------------------------------ */
+/* Marco propio oscuro                                                */
+/* ------------------------------------------------------------------ */
+
+static void ajustar_maximizado(HWND hwnd, MINMAXINFO *mm)
+{
+    HMONITOR mon = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+    MONITORINFO mi;
+
+    memset(&mi, 0, sizeof mi);
+    mi.cbSize = sizeof mi;
+    if (GetMonitorInfoW(mon, &mi)) {
+        mm->ptMaxPosition.x = mi.rcWork.left - mi.rcMonitor.left;
+        mm->ptMaxPosition.y = mi.rcWork.top - mi.rcMonitor.top;
+        mm->ptMaxSize.x = mi.rcWork.right - mi.rcWork.left;
+        mm->ptMaxSize.y = mi.rcWork.bottom - mi.rcWork.top;
+    }
+}
+
+static LRESULT hit_test_marco(HWND hwnd, LPARAM lp, int titleH, int redimensionable)
+{
+    POINT pt = { GET_X_LPARAM(lp), GET_Y_LPARAM(lp) };
+    RECT rc;
+    int x, y, w, h, b = 6;
+
+    GetWindowRect(hwnd, &rc);
+    x = pt.x - rc.left;
+    y = pt.y - rc.top;
+    w = rc.right - rc.left;
+    h = rc.bottom - rc.top;
+
+    if (redimensionable && !IsZoomed(hwnd)) {
+        if (y < b) {
+            if (x < b) return HTTOPLEFT;
+            if (x >= w - b) return HTTOPRIGHT;
+            return HTTOP;
+        }
+        if (y >= h - b) {
+            if (x < b) return HTBOTTOMLEFT;
+            if (x >= w - b) return HTBOTTOMRIGHT;
+            return HTBOTTOM;
+        }
+        if (x < b) return HTLEFT;
+        if (x >= w - b) return HTRIGHT;
+    } else if (redimensionable && IsZoomed(hwnd)) {
+        if (y < titleH) return HTCAPTION;
+        return HTCLIENT;
+    }
+
+    if (y < titleH) return HTCAPTION;
+    return HTCLIENT;
+}
+
 /* ------------------------------------------------------------------ */
 /* Pintura con doble buffer                                           */
 /* ------------------------------------------------------------------ */
@@ -650,12 +752,16 @@ static void form_crear_controles(HWND hwnd, Form *f)
         f->ediciones[i] = ed;
     }
 
-    crear_boton(hwnd, ID_FORM_CANCELAR, "Cancelar", BTN_SECUNDARIO);
+    crear_boton(hwnd, ID_FORM_CANCELAR, "Cancelar", BTN_SECUNDARIO, C_FONDO);
     SetWindowPos(GetDlgItem(hwnd, ID_FORM_CANCELAR), NULL, xCancelar, yBoton, 110, 34,
                  SWP_NOZORDER);
-    crear_boton(hwnd, ID_FORM_ACEPTAR, f->textoAceptar, BTN_PRIMARIO);
+    crear_boton(hwnd, ID_FORM_ACEPTAR, f->textoAceptar, BTN_PRIMARIO, C_FONDO);
     SetWindowPos(GetDlgItem(hwnd, ID_FORM_ACEPTAR), NULL, xAceptar, yBoton, 150, 34,
                  SWP_NOZORDER);
+
+    crear_boton(hwnd, ID_FORM_CERRAR, "×", BTN_CERRAR, C_FONDO);
+    SetWindowPos(GetDlgItem(hwnd, ID_FORM_CERRAR), NULL, f->ancho - 12 - BTN_TITULO_W,
+                 5, BTN_TITULO_W, BTN_TITULO_H, SWP_NOZORDER);
 
     if (f->numCampos > 0 && f->ediciones[0]) SetFocus(f->ediciones[0]);
 }
@@ -680,9 +786,10 @@ static LRESULT CALLBACK ProcForm(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 
         db_begin(hwnd, &db);
 
-        dibujar_texto(db.mem, fTitulo, C_TITULO, 24, 20, f->titulo);
+        dibujar_texto(db.mem, fTitulo, C_TITULO, 24, 10, f->titulo);
+        linea_h(db.mem, 0, db.rc.right, TITLEBAR_MODAL_H, C_BORDE);
         if (f->subtitulo && f->subtitulo[0]) {
-            dibujar_texto(db.mem, fMini, C_MUTED, 24, 46, f->subtitulo);
+            dibujar_texto(db.mem, fMini, C_MUTED, 24, TITLEBAR_MODAL_H + 10, f->subtitulo);
         }
         linea_h(db.mem, 24, f->ancho - 24, 72, C_BORDE);
 
@@ -710,6 +817,7 @@ static LRESULT CALLBACK ProcForm(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         linea_h(db.mem, 24, f->ancho - 24, f->alto - 58, C_BORDE);
         snprintf(pista, sizeof pista, "ENTER aceptar  ·  ESC cancelar");
         dibujar_texto(db.mem, fMini, C_DESHABILITADO, 24, f->alto - 30, pista);
+        FrameRect(db.mem, &db.rc, brBorde);
 
         db_end(&db);
         return 0;
@@ -747,6 +855,7 @@ static LRESULT CALLBACK ProcForm(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             return 0;
 
         case ID_FORM_CANCELAR:
+        case ID_FORM_CERRAR:
         case IDCANCEL:
             f->resultado = 0;
             DestroyWindow(hwnd);
@@ -757,6 +866,22 @@ static LRESULT CALLBACK ProcForm(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
             InvalidateRect(hwnd, NULL, FALSE);
         }
         return 0;
+
+    case WM_NCCALCSIZE:
+        if (wp) return 0;
+        break;
+
+    case WM_NCACTIVATE:
+        return TRUE;
+
+    case WM_NCPAINT:
+        return 0;
+
+    case WM_MOUSEACTIVATE:
+        return MA_ACTIVATE;
+
+    case WM_NCHITTEST:
+        return hit_test_marco(hwnd, lp, TITLEBAR_MODAL_H, 0);
 
     case WM_CLOSE:
         if (f) f->resultado = 0;
@@ -783,13 +908,13 @@ static int form_mostrar(Form *f)
     rc.top = 0;
     rc.right = f->ancho;
     rc.bottom = f->alto;
-    AdjustWindowRect(&rc, WS_POPUP | WS_CAPTION | WS_SYSMENU, FALSE);
+    AdjustWindowRect(&rc, WS_POPUP, FALSE);
     ww = rc.right - rc.left;
     hh = rc.bottom - rc.top;
 
-    hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME | WS_EX_WINDOWEDGE, TXT_FORM,
+    hwnd = CreateWindowExW(0, TXT_FORM,
                            a_ancho(f->titulo),
-                           WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE,
+                           WS_POPUP | WS_VISIBLE,
                            0, 0, ww, hh, NULL, NULL, hInst, f);
     if (!hwnd) return 0;
     SetWindowLongPtrW(hwnd, GWLP_HWNDPARENT, (LONG_PTR)hMain);
@@ -820,13 +945,17 @@ static void confirm_crear_controles(HWND hwnd, ConfirmData *cd)
     w = rc.right;
     h = rc.bottom;
 
-    crear_boton(hwnd, ID_CONF_CANCELAR, "Cancelar", BTN_SECUNDARIO);
+    crear_boton(hwnd, ID_CONF_CANCELAR, "Cancelar", BTN_SECUNDARIO, C_FONDO);
     SetWindowPos(GetDlgItem(hwnd, ID_CONF_CANCELAR), NULL,
                  w - 24 - 110, h - 48, 110, 34, SWP_NOZORDER);
 
-    crear_boton(hwnd, ID_CONF_ACEPTAR, cd->accion, BTN_PELIGRO);
+    crear_boton(hwnd, ID_CONF_ACEPTAR, cd->accion, BTN_PELIGRO, C_FONDO);
     SetWindowPos(GetDlgItem(hwnd, ID_CONF_ACEPTAR), NULL,
                  w - 24 - 110 - 10 - 130, h - 48, 130, 34, SWP_NOZORDER);
+
+    crear_boton(hwnd, ID_CONF_CERRAR, "×", BTN_CERRAR, C_FONDO);
+    SetWindowPos(GetDlgItem(hwnd, ID_CONF_CERRAR), NULL,
+                 w - 12 - BTN_TITULO_W, 5, BTN_TITULO_W, BTN_TITULO_H, SWP_NOZORDER);
 
     SetFocus(GetDlgItem(hwnd, ID_CONF_CANCELAR));
 }
@@ -851,16 +980,18 @@ static LRESULT CALLBACK ProcConfirmar(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         db_begin(hwnd, &db);
         GetClientRect(hwnd, &rc);
 
-        dibujar_texto(db.mem, fTitulo, C_TITULO, 24, 22, cd->titulo);
+        dibujar_texto(db.mem, fTitulo, C_TITULO, 24, 10, cd->titulo);
+        linea_h(db.mem, 0, rc.right, TITLEBAR_MODAL_H, C_BORDE);
 
         rcMensaje.left = 24;
-        rcMensaje.top = 58;
+        rcMensaje.top = TITLEBAR_MODAL_H + 18;
         rcMensaje.right = rc.right - 24;
         rcMensaje.bottom = rc.bottom - 84;
         dibujar_texto_rect(db.mem, fCuerpo, C_CUERPO, rcMensaje, cd->mensaje,
                            DT_LEFT | DT_TOP | DT_WORDBREAK);
 
         linea_h(db.mem, 24, rc.right - 24, rc.bottom - 64, C_BORDE);
+        FrameRect(db.mem, &db.rc, brBorde);
         db_end(&db);
         return 0;
     }
@@ -876,11 +1007,28 @@ static LRESULT CALLBACK ProcConfirmar(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         if (LOWORD(wp) == ID_CONF_ACEPTAR) {
             cd->resultado = 1;
             DestroyWindow(hwnd);
-        } else if (LOWORD(wp) == ID_CONF_CANCELAR || LOWORD(wp) == IDCANCEL) {
+        } else if (LOWORD(wp) == ID_CONF_CANCELAR || LOWORD(wp) == ID_CONF_CERRAR ||
+                   LOWORD(wp) == IDCANCEL) {
             cd->resultado = 0;
             DestroyWindow(hwnd);
         }
         return 0;
+
+    case WM_NCCALCSIZE:
+        if (wp) return 0;
+        break;
+
+    case WM_NCACTIVATE:
+        return TRUE;
+
+    case WM_NCPAINT:
+        return 0;
+
+    case WM_MOUSEACTIVATE:
+        return MA_ACTIVATE;
+
+    case WM_NCHITTEST:
+        return hit_test_marco(hwnd, lp, TITLEBAR_MODAL_H, 0);
 
     case WM_CLOSE:
         cd->resultado = 0;
@@ -909,13 +1057,13 @@ static int confirmar_accion(const char *titulo, const char *mensaje, const char 
     rc.top = 0;
     rc.right = 500;
     rc.bottom = 240;
-    AdjustWindowRect(&rc, WS_POPUP | WS_CAPTION | WS_SYSMENU, FALSE);
+    AdjustWindowRect(&rc, WS_POPUP, FALSE);
     ww = rc.right - rc.left;
     hh = rc.bottom - rc.top;
 
-    hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME | WS_EX_WINDOWEDGE, TXT_CONF,
+    hwnd = CreateWindowExW(0, TXT_CONF,
                            a_ancho(titulo),
-                           WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE,
+                           WS_POPUP | WS_VISIBLE,
                            0, 0, ww, hh, NULL, NULL, hInst, &cd);
     if (!hwnd) return 0;
     SetWindowLongPtrW(hwnd, GWLP_HWNDPARENT, (LONG_PTR)hMain);
@@ -1021,22 +1169,34 @@ static LRESULT CALLBACK ProcReporte(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         }
         free(texto);
 
-        crear_boton(hwnd, ID_REP_COPIAR, "Copiar", BTN_SECUNDARIO);
-        crear_boton(hwnd, ID_REP_CERRAR, "Cerrar", BTN_PRIMARIO);
+        crear_boton(hwnd, ID_REP_COPIAR, "Copiar", BTN_SECUNDARIO, C_FONDO);
+        crear_boton(hwnd, ID_REP_CERRAR, "Cerrar", BTN_PRIMARIO, C_FONDO);
+
+        crear_boton(hwnd, ID_REP_MIN, "—", BTN_TITULO, C_FONDO);
+        crear_boton(hwnd, ID_REP_MAX, "□", BTN_TITULO, C_FONDO);
+        crear_boton(hwnd, ID_REP_CLOSE, "×", BTN_CERRAR, C_FONDO);
         return 0;
     }
 
     case WM_SIZE: {
         int w = LOWORD(lp);
         int h = HIWORD(lp);
+        int bx = w - 12 - 3 * BTN_TITULO_W;
         HWND edit = GetDlgItem(hwnd, ID_REP_EDIT);
         HWND copiar = GetDlgItem(hwnd, ID_REP_COPIAR);
         HWND cerrar = GetDlgItem(hwnd, ID_REP_CERRAR);
+        HWND bmin = GetDlgItem(hwnd, ID_REP_MIN);
+        HWND bmax = GetDlgItem(hwnd, ID_REP_MAX);
+        HWND bclose = GetDlgItem(hwnd, ID_REP_CLOSE);
 
-        if (edit) SetWindowPos(edit, NULL, 20, 78, w - 40, h - 132, SWP_NOZORDER);
+        if (edit) SetWindowPos(edit, NULL, 20, TITLEBAR_REP_H + 40, w - 40,
+                               h - (TITLEBAR_REP_H + 40) - 58, SWP_NOZORDER);
         if (copiar) SetWindowPos(copiar, NULL, w - 20 - 110 - 10 - 100, h - 46,
                                  100, 34, SWP_NOZORDER);
         if (cerrar) SetWindowPos(cerrar, NULL, w - 20 - 110, h - 46, 110, 34, SWP_NOZORDER);
+        if (bmin) SetWindowPos(bmin, NULL, bx, 7, BTN_TITULO_W, BTN_TITULO_H, SWP_NOZORDER);
+        if (bmax) SetWindowPos(bmax, NULL, bx + BTN_TITULO_W, 7, BTN_TITULO_W, BTN_TITULO_H, SWP_NOZORDER);
+        if (bclose) SetWindowPos(bclose, NULL, bx + 2 * BTN_TITULO_W, 7, BTN_TITULO_W, BTN_TITULO_H, SWP_NOZORDER);
         return 0;
     }
 
@@ -1048,21 +1208,23 @@ static LRESULT CALLBACK ProcReporte(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         db_begin(hwnd, &db);
         GetClientRect(hwnd, &rc);
 
-        dibujar_texto(db.mem, fTitulo, C_TITULO, 20, 16,
+        dibujar_texto(db.mem, fTitulo, C_TITULO, 20, 10,
                       rd && rd->titulo[0] ? rd->titulo : "Reporte");
+        linea_h(db.mem, 0, rc.right, TITLEBAR_REP_H, C_BORDE);
         if (rd && rd->subtitulo[0]) {
-            dibujar_texto(db.mem, fMini, C_MUTED, 20, 40, rd->subtitulo);
+            dibujar_texto(db.mem, fMini, C_MUTED, 20, TITLEBAR_REP_H + 8, rd->subtitulo);
         }
-        linea_h(db.mem, 20, rc.right - 20, 64, C_BORDE);
+        linea_h(db.mem, 20, rc.right - 20, TITLEBAR_REP_H + 26, C_BORDE);
 
         rb.left = 19;
-        rb.top = 77;
+        rb.top = TITLEBAR_REP_H + 39;
         rb.right = rc.right - 19;
         rb.bottom = rc.bottom - 53;
         redondear(db.mem, rb, (COLORREF)-1, C_BORDE, 12);
 
         dibujar_texto(db.mem, fMini, C_DESHABILITADO, 20, rc.bottom - 38,
                       "TEXTO PLANO  ·  CONSOLAS");
+        FrameRect(db.mem, &db.rc, brBorde);
 
         db_end(&db);
         return 0;
@@ -1070,8 +1232,8 @@ static LRESULT CALLBACK ProcReporte(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
 
     case WM_CTLCOLORSTATIC:
         SetTextColor((HDC)wp, C_CUERPO);
-        SetBkColor((HDC)wp, C_PANEL);
-        return (LRESULT)brPanel;
+        SetBkColor((HDC)wp, C_SUBTLE);
+        return (LRESULT)brCampo;
 
     case WM_ERASEBKGND:
         return 1;
@@ -1083,8 +1245,13 @@ static LRESULT CALLBACK ProcReporte(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
     case WM_COMMAND:
         if (LOWORD(wp) == ID_REP_COPIAR) {
             copiar_reporte(hwnd);
-        } else if (LOWORD(wp) == ID_REP_CERRAR || LOWORD(wp) == IDCANCEL) {
+        } else if (LOWORD(wp) == ID_REP_CERRAR || LOWORD(wp) == ID_REP_CLOSE ||
+                   LOWORD(wp) == IDCANCEL) {
             DestroyWindow(hwnd);
+        } else if (LOWORD(wp) == ID_REP_MIN) {
+            ShowWindow(hwnd, SW_MINIMIZE);
+        } else if (LOWORD(wp) == ID_REP_MAX) {
+            ShowWindow(hwnd, IsZoomed(hwnd) ? SW_RESTORE : SW_MAXIMIZE);
         }
         return 0;
 
@@ -1092,8 +1259,25 @@ static LRESULT CALLBACK ProcReporte(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         MINMAXINFO *mm = (MINMAXINFO *)lp;
         mm->ptMinTrackSize.x = 720;
         mm->ptMinTrackSize.y = 500;
+        ajustar_maximizado(hwnd, mm);
         return 0;
     }
+
+    case WM_NCCALCSIZE:
+        if (wp) return 0;
+        break;
+
+    case WM_NCACTIVATE:
+        return TRUE;
+
+    case WM_NCPAINT:
+        return 0;
+
+    case WM_MOUSEACTIVATE:
+        return MA_ACTIVATE;
+
+    case WM_NCHITTEST:
+        return hit_test_marco(hwnd, lp, TITLEBAR_REP_H, 1);
 
     case WM_CLOSE:
         DestroyWindow(hwnd);
@@ -1117,11 +1301,11 @@ static void mostrar_reporte(char *texto, const char *titulo, const char *subtitu
     snprintf(rd->titulo, sizeof rd->titulo, "%s", titulo ? titulo : "Reporte");
     snprintf(rd->subtitulo, sizeof rd->subtitulo, "%s", subtitulo ? subtitulo : "");
 
-    hwnd = CreateWindowExW(WS_EX_DLGMODALFRAME | WS_EX_WINDOWEDGE, TXT_REP,
+    hwnd = CreateWindowExW(0, TXT_REP,
                            a_ancho(rd->titulo),
-                           WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_VISIBLE |
-                           WS_THICKFRAME | WS_MAXIMIZEBOX,
-                           0, 0, 980, 680, NULL, NULL, hInst, rd);
+                           WS_POPUP | WS_VISIBLE | WS_THICKFRAME |
+                           WS_MINIMIZEBOX | WS_MAXIMIZEBOX | WS_SYSMENU,
+                           0, 0, 980, 720, NULL, NULL, hInst, rd);
     if (!hwnd) {
         free(rd->texto);
         free(rd);
@@ -1228,9 +1412,9 @@ static void layout_main(HWND hwnd)
 {
     RECT rc;
     int W, H;
-    int margen = 20, gap = 16, headerH = 76, statusH = 38;
+    int margen = 20, gap = 16, statusH = 38;
     int top, bottom, contentW, leftW, rightW;
-    int pad = 16, btnH = 36;
+    int pad = 16, btnH = 38;
     int bx, by, w;
     int dispCli, flexCli, fixedCli;
     int dispPre, flexPre, fixedPre;
@@ -1240,16 +1424,16 @@ static void layout_main(HWND hwnd)
     W = rc.right;
     H = rc.bottom;
 
-    top = headerH + 16;
+    top = TITLEBAR_H + 16;
     bottom = H - statusH - 16;
     contentW = W - 2 * margen;
 
-    leftW = contentW * 38 / 100;
-    if (leftW < 420) leftW = 420;
-    if (leftW > 560) leftW = 560;
+    leftW = contentW * 40 / 100;
+    if (leftW < 440) leftW = 440;
+    if (leftW > 540) leftW = 540;
     rightW = contentW - leftW - gap;
-    if (rightW < 520) {
-        rightW = 520;
+    if (rightW < 620) {
+        rightW = 620;
         leftW = contentW - gap - rightW;
     }
 
@@ -1263,13 +1447,19 @@ static void layout_main(HWND hwnd)
     layPre.panel.right = W - margen;
     layPre.panel.bottom = bottom;
 
+    SetRectEmpty(&layCli.detalle);
+    layPre.detalle.left = layPre.panel.left + pad;
+    layPre.detalle.top = layPre.panel.top + 64;
+    layPre.detalle.right = layPre.panel.right - pad;
+    layPre.detalle.bottom = layPre.detalle.top + 72;
+
     layCli.lista.left = layCli.panel.left + pad;
     layCli.lista.top = layCli.panel.top + 82;
     layCli.lista.right = layCli.panel.right - pad;
     layCli.lista.bottom = layCli.panel.bottom - pad - btnH - 14;
 
     layPre.lista.left = layPre.panel.left + pad;
-    layPre.lista.top = layPre.panel.top + 82;
+    layPre.lista.top = layPre.detalle.bottom + 33;
     layPre.lista.right = layPre.panel.right - pad;
     layPre.lista.bottom = layPre.panel.bottom - pad - btnH - 14;
 
@@ -1287,40 +1477,44 @@ static void layout_main(HWND hwnd)
 
     by = layCli.panel.bottom - pad - btnH;
     bx = layCli.panel.left + pad;
-    SetWindowPos(hBtnCliAdd, NULL, bx, by, 100, btnH, SWP_NOZORDER); bx += 108;
-    SetWindowPos(hBtnCliEdit, NULL, bx, by, 82, btnH, SWP_NOZORDER); bx += 90;
-    SetWindowPos(hBtnCliDel, NULL, bx, by, 86, btnH, SWP_NOZORDER); bx += 94;
+    SetWindowPos(hBtnCliAdd, NULL, bx, by, 104, btnH, SWP_NOZORDER); bx += 112;
+    SetWindowPos(hBtnCliEdit, NULL, bx, by, 84, btnH, SWP_NOZORDER); bx += 92;
+    SetWindowPos(hBtnCliDel, NULL, bx, by, 88, btnH, SWP_NOZORDER); bx += 96;
     SetWindowPos(hBtnCliRep, NULL, bx, by, 92, btnH, SWP_NOZORDER);
 
     by = layPre.panel.bottom - pad - btnH;
     bx = layPre.panel.left + pad;
     SetWindowPos(hBtnPreAdd, NULL, bx, by, 128, btnH, SWP_NOZORDER); bx += 136;
-    SetWindowPos(hBtnPreRep, NULL, bx, by, 150, btnH, SWP_NOZORDER); bx += 158;
-    SetWindowPos(hBtnPreDel, NULL, bx, by, 94, btnH, SWP_NOZORDER);
+    SetWindowPos(hBtnPreRep, NULL, bx, by, 156, btnH, SWP_NOZORDER); bx += 164;
+    SetWindowPos(hBtnPreDel, NULL, bx, by, 92, btnH, SWP_NOZORDER);
+
+    bx = W - 12 - 3 * BTN_TITULO_W;
+    by = 8;
+    SetWindowPos(hBtnMin, NULL, bx, by, BTN_TITULO_W, BTN_TITULO_H, SWP_NOZORDER);
+    SetWindowPos(hBtnMax, NULL, bx + BTN_TITULO_W, by, BTN_TITULO_W, BTN_TITULO_H, SWP_NOZORDER);
+    SetWindowPos(hBtnClose, NULL, bx + 2 * BTN_TITULO_W, by, BTN_TITULO_W, BTN_TITULO_H, SWP_NOZORDER);
 
     dispCli = (layCli.lista.right - layCli.lista.left) - 18;
-    fixedCli = 44 + 130;
+    fixedCli = 44 + 150;
     flexCli = dispCli - fixedCli;
     if (flexCli < 140) flexCli = 140;
     layCli.anchoCols[0] = 44;
     layCli.anchoCols[1] = flexCli;
-    layCli.anchoCols[2] = 130;
+    layCli.anchoCols[2] = 150;
     for (i = 0; i < 3; i++) ListView_SetColumnWidth(hListaClientes, i, layCli.anchoCols[i]);
 
     dispPre = (layPre.lista.right - layPre.lista.left) - 18;
-    fixedPre = 36 + 88 + 88 + 112 + 56 + 60 + 88;
+    fixedPre = 40 + 116 + 60 + 68 + 104;
     flexPre = dispPre - fixedPre;
-    if (flexPre < 100) flexPre = 100;
+    if (flexPre < 120) flexPre = 120;
     w = 0;
-    layPre.anchoCols[w++] = 36;
+    layPre.anchoCols[w++] = 40;
     layPre.anchoCols[w++] = flexPre;
-    layPre.anchoCols[w++] = 88;
-    layPre.anchoCols[w++] = 88;
-    layPre.anchoCols[w++] = 112;
-    layPre.anchoCols[w++] = 56;
+    layPre.anchoCols[w++] = 116;
     layPre.anchoCols[w++] = 60;
-    layPre.anchoCols[w++] = 88;
-    for (i = 0; i < 8; i++) ListView_SetColumnWidth(hListaPrestamos, i, layPre.anchoCols[i]);
+    layPre.anchoCols[w++] = 68;
+    layPre.anchoCols[w++] = 104;
+    for (i = 0; i < 6; i++) ListView_SetColumnWidth(hListaPrestamos, i, layPre.anchoCols[i]);
 
     InvalidateRect(hwnd, NULL, FALSE);
 }
@@ -1417,7 +1611,7 @@ static HWND crear_lista(HWND parent, int id, int numCols, const char **titulos)
     SendMessage(lista, WM_SETFONT, (WPARAM)fLista, TRUE);
     permitir_oscuro(lista);
 
-    imagenes = ImageList_Create(1, 28, ILC_COLOR32, 1, 1);
+    imagenes = ImageList_Create(1, 30, ILC_COLOR32, 1, 1);
     if (imagenes) ListView_SetImageList(lista, imagenes, LVSIL_SMALL);
 
     for (i = 0; i < numCols; i++) {
@@ -1447,7 +1641,7 @@ static LRESULT pintar_lista(NMLVCUSTOMDRAW *cd)
         int seleccionado = (cd->nmcd.uItemState & CDIS_SELECTED) != 0;
         int hover = ((int)(INT_PTR)GetPropA(lista, "filaHover") - 1) == item;
         int esClientes = (id == ID_LISTA_CLIENTES);
-        int nCols = esClientes ? 3 : 8;
+        int nCols = esClientes ? 3 : 6;
         const int *anchos = esClientes ? layCli.anchoCols : layPre.anchoCols;
         const int *alineacion = esClientes ? ALIN_CLI : ALIN_PRE;
         RECT fila;
@@ -1539,7 +1733,7 @@ static void actualizar_resumen(void)
     r.left = 0;
     r.top = 0;
     r.right = rc.right;
-    r.bottom = 76;
+    r.bottom = TITLEBAR_H + 4;
     InvalidateRect(hMain, &r, FALSE);
 }
 
@@ -1593,7 +1787,7 @@ static void refrescar_prestamos(int seleccionar)
     if (c) {
         for (i = 0; i < APP.numPrestamos; i++) {
             Prestamo *p = &APP.prestamos[i];
-            char id[16], meses[16], tasa[32], precio[40], avance[40], fin[40], cuota[40];
+            char id[16], meses[16], tasa[32], fin[40], cuota[40];
             LVITEM it;
             int idx;
 
@@ -1602,8 +1796,6 @@ static void refrescar_prestamos(int seleccionar)
             snprintf(id, sizeof id, "%d", p->id);
             snprintf(meses, sizeof meses, "%d", p->meses);
             snprintf(tasa, sizeof tasa, "%.2f%%", p->tasaAnual);
-            fmt_numero(p->precio, precio, sizeof precio);
-            fmt_numero(p->avance, avance, sizeof avance);
             fmt_numero(prestamo_monto_financiado(p), fin, sizeof fin);
             fmt_numero(prestamo_cuota(p), cuota, sizeof cuota);
 
@@ -1615,12 +1807,10 @@ static void refrescar_prestamos(int seleccionar)
             idx = ListView_InsertItem(hListaPrestamos, &it);
             if (idx >= 0) {
                 ListView_SetItemText(hListaPrestamos, idx, 1, (LPWSTR)a_ancho(p->vehiculo));
-                ListView_SetItemText(hListaPrestamos, idx, 2, (LPWSTR)a_ancho(precio));
-                ListView_SetItemText(hListaPrestamos, idx, 3, (LPWSTR)a_ancho(avance));
-                ListView_SetItemText(hListaPrestamos, idx, 4, (LPWSTR)a_ancho(fin));
-                ListView_SetItemText(hListaPrestamos, idx, 5, (LPWSTR)a_ancho(meses));
-                ListView_SetItemText(hListaPrestamos, idx, 6, (LPWSTR)a_ancho(tasa));
-                ListView_SetItemText(hListaPrestamos, idx, 7, (LPWSTR)a_ancho(cuota));
+                ListView_SetItemText(hListaPrestamos, idx, 2, (LPWSTR)a_ancho(fin));
+                ListView_SetItemText(hListaPrestamos, idx, 3, (LPWSTR)a_ancho(meses));
+                ListView_SetItemText(hListaPrestamos, idx, 4, (LPWSTR)a_ancho(tasa));
+                ListView_SetItemText(hListaPrestamos, idx, 5, (LPWSTR)a_ancho(cuota));
             }
         }
     }
@@ -1656,9 +1846,9 @@ static void al_cambiar_seleccion_cliente(void)
     c = cliente_seleccionado();
     if (c) {
         set_status("Cliente: %s  ·  %s", c->nombre,
-                   c->telefono[0] ? c->telefono : "sin telefono");
+                   c->telefono[0] ? c->telefono : "sin teléfono");
     } else {
-        set_status("Selecciona un cliente para ver sus prestamos.");
+        set_status("Selecciona un cliente para ver sus préstamos.");
     }
 }
 
@@ -1671,7 +1861,7 @@ static void al_cambiar_seleccion_prestamo(void)
     if (p) {
         char cuota[40];
         fmt_moneda(prestamo_cuota(p), cuota, sizeof cuota);
-        set_status("Prestamo #%d  ·  %s  ·  cuota %s", p->id, p->vehiculo, cuota);
+        set_status("Préstamo #%d  ·  %s  ·  cuota %s", p->id, p->vehiculo, cuota);
     }
 }
 /* ------------------------------------------------------------------ */
@@ -1689,9 +1879,9 @@ static void reporte_appendir_prestamo(StrBuf *sb, const Prestamo *p)
     fmt_moneda(prestamo_monto_financiado(p), fin, sizeof fin);
     fmt_moneda(prestamo_cuota(p), cuota, sizeof cuota);
 
-    sb_appendf(sb, "\n  PRESTAMO #%d  ·  %s\n", p->id, p->vehiculo);
+    sb_appendf(sb, "\n  PRÉSTAMO #%d  ·  %s\n", p->id, p->vehiculo);
     sb_appendf(sb, "  ────────────────────────────────────────────────────────\n");
-    sb_appendf(sb, "  Valor del vehiculo   %s\n", valor);
+    sb_appendf(sb, "  Valor del vehículo   %s\n", valor);
     sb_appendf(sb, "  Precio               %s\n", precio);
     sb_appendf(sb, "  Avance               %s\n", avance);
     sb_appendf(sb, "  Financiado           %s\n", fin);
@@ -1700,7 +1890,7 @@ static void reporte_appendir_prestamo(StrBuf *sb, const Prestamo *p)
     sb_appendf(sb, "  Inicio               %s\n", p->fechaInicio);
     sb_appendf(sb, "  Cuota mensual        %s\n", cuota);
     sb_appendf(sb, "\n  %-5s %-12s %13s %13s %13s %13s\n",
-               "MES", "FECHA", "CUOTA", "CAPITAL", "INTERES", "SALDO");
+               "MES", "FECHA", "CUOTA", "CAPITAL", "INTERÉS", "SALDO");
     sb_appendf(sb, "  ───── ──────────── ───────────── ───────────── ───────────── ─────────────\n");
 
     for (k = 0; k < p->numPagos; k++) {
@@ -1721,7 +1911,7 @@ static void reporte_appendir_cliente(StrBuf *sb, const Cliente *c)
 
     sb_appendf(sb, "\nCLIENTE  %s\n", c->nombre);
     sb_appendf(sb, "  ID %d  ·  %s  ·  %s\n", c->id, c->identificacion,
-               c->telefono[0] ? c->telefono : "sin telefono");
+               c->telefono[0] ? c->telefono : "sin teléfono");
 
     for (i = 0; i < APP.numPrestamos; i++) {
         if (APP.prestamos[i].clienteId != c->id) continue;
@@ -1730,7 +1920,7 @@ static void reporte_appendir_cliente(StrBuf *sb, const Cliente *c)
     }
 
     if (!encontrados) {
-        sb_appendf(sb, "  Sin prestamos registrados.\n");
+        sb_appendf(sb, "  Sin préstamos registrados.\n");
     }
 }
 
@@ -1743,7 +1933,7 @@ static char *generar_reporte(Cliente *solo)
     sb_init(&sb);
     fecha_hoy(hoy, sizeof hoy);
 
-    sb_appendf(&sb, "GESTOR DE PRESTAMOS\n");
+    sb_appendf(&sb, "GESTOR DE PRÉSTAMOS\n");
     sb_appendf(&sb, "Reporte por cliente\n");
     sb_appendf(&sb, "Emitido %s\n", hoy);
     sb_appendf(&sb, "════════════════════════════════════════════════════════\n");
@@ -1767,8 +1957,8 @@ static char *generar_reporte_prestamo(Prestamo *p)
 
     sb_init(&sb);
     fecha_hoy(hoy, sizeof hoy);
-    sb_appendf(&sb, "GESTOR DE PRESTAMOS\n");
-    sb_appendf(&sb, "Reporte de prestamo\n");
+    sb_appendf(&sb, "GESTOR DE PRÉSTAMOS\n");
+    sb_appendf(&sb, "Reporte de préstamo\n");
     sb_appendf(&sb, "Emitido %s\n", hoy);
     sb_appendf(&sb, "════════════════════════════════════════════════════════\n");
     reporte_appendir_prestamo(&sb, p);
@@ -1824,10 +2014,10 @@ static void cmd_cliente_agregar(void)
     f.campos[0].etiqueta = "NOMBRE COMPLETO";
     f.campos[0].buffer = nombre;
     f.campos[0].maxlength = (int)sizeof nombre;
-    f.campos[1].etiqueta = "IDENTIFICACION";
+    f.campos[1].etiqueta = "IDENTIFICACIÓN";
     f.campos[1].buffer = ident;
     f.campos[1].maxlength = (int)sizeof ident;
-    f.campos[2].etiqueta = "TELEFONO";
+    f.campos[2].etiqueta = "TELÉFONO";
     f.campos[2].buffer = tel;
     f.campos[2].maxlength = (int)sizeof tel;
     f.idRegistro = 0;
@@ -1862,10 +2052,10 @@ static void cmd_cliente_modificar(void)
     f.campos[0].etiqueta = "NOMBRE COMPLETO";
     f.campos[0].buffer = nombre;
     f.campos[0].maxlength = (int)sizeof nombre;
-    f.campos[1].etiqueta = "IDENTIFICACION";
+    f.campos[1].etiqueta = "IDENTIFICACIÓN";
     f.campos[1].buffer = ident;
     f.campos[1].maxlength = (int)sizeof ident;
-    f.campos[2].etiqueta = "TELEFONO";
+    f.campos[2].etiqueta = "TELÉFONO";
     f.campos[2].buffer = tel;
     f.campos[2].maxlength = (int)sizeof tel;
     f.idRegistro = c->id;
@@ -1885,7 +2075,7 @@ static void cmd_cliente_eliminar(void)
         return;
     }
     snprintf(mensaje, sizeof mensaje,
-             "Se eliminara a %s y sus datos de contacto. Esta accion no se puede deshacer.",
+             "Se eliminará a %s y sus datos de contacto. Esta acción no se puede deshacer.",
              c->nombre);
     if (!confirmar_accion("Eliminar cliente", mensaje, "Eliminar")) return;
 
@@ -1911,7 +2101,7 @@ static int on_aceptar_prestamo(Form *f)
     Prestamo *p;
 
     valor = parse_double(f->campos[1].buffer, &ok);
-    if (!ok) { aviso(f, "El valor del vehiculo no es valido."); return 0; }
+    if (!ok) { aviso(f, "El valor del vehículo no es válido."); return 0; }
 
     precio = parse_double(f->campos[2].buffer, &ok);
     if (!ok) { aviso(f, "El precio no es valido."); return 0; }
@@ -1936,7 +2126,7 @@ static int on_aceptar_prestamo(Form *f)
     fmt_moneda(prestamo_cuota(p), cuota, sizeof cuota);
     datos_guardar();
     refrescar_prestamos(id);
-    set_status("Prestamo #%d creado  ·  %s  ·  cuota %s", id, p->vehiculo, cuota);
+    set_status("Préstamo #%d creado  ·  %s  ·  cuota %s", id, p->vehiculo, cuota);
     return 1;
 }
 
@@ -2006,9 +2196,9 @@ static void cmd_prestamo_eliminar(void)
         return;
     }
     snprintf(mensaje, sizeof mensaje,
-             "Se eliminara el prestamo #%d de %s y todo su plan de pagos. Esta accion no se puede deshacer.",
+             "Se eliminará el préstamo #%d de %s y todo su plan de pagos. Esta acción no se puede deshacer.",
              p->id, p->vehiculo);
-    if (!confirmar_accion("Eliminar prestamo", mensaje, "Eliminar")) return;
+    if (!confirmar_accion("Eliminar préstamo", mensaje, "Eliminar")) return;
 
     if (!prestamo_eliminar(p->id, error, sizeof error)) {
         set_status_error("%s", error);
@@ -2017,7 +2207,7 @@ static void cmd_prestamo_eliminar(void)
 
     datos_guardar();
     refrescar_prestamos(0);
-    set_status("Prestamo eliminado.");
+    set_status("Préstamo eliminado.");
 }
 
 static void cmd_reporte_prestamo(void)
@@ -2030,9 +2220,9 @@ static void cmd_reporte_prestamo(void)
         set_status_error("Selecciona un préstamo para ver su reporte.");
         return;
     }
-    snprintf(subtitulo, sizeof subtitulo, "Prestamo #%d  ·  %s", p->id, p->vehiculo);
+    snprintf(subtitulo, sizeof subtitulo, "Préstamo #%d  ·  %s", p->id, p->vehiculo);
     txt = generar_reporte_prestamo(p);
-    mostrar_reporte(txt, "Reporte de prestamo", subtitulo);
+    mostrar_reporte(txt, "Reporte de préstamo", subtitulo);
 }
 
 static void cmd_reporte_cliente(void)
@@ -2058,6 +2248,9 @@ static void manejar_comando(int id)
     case ID_BTN_PRE_ADD: cmd_prestamo_nuevo(); break;
     case ID_BTN_PRE_REP: cmd_reporte_prestamo(); break;
     case ID_BTN_PRE_DEL: cmd_prestamo_eliminar(); break;
+    case ID_BTN_MIN: ShowWindow(hMain, SW_MINIMIZE); break;
+    case ID_BTN_MAX: ShowWindow(hMain, IsZoomed(hMain) ? SW_RESTORE : SW_MAXIMIZE); break;
+    case ID_BTN_CLOSE: PostMessage(hMain, WM_CLOSE, 0, 0); break;
     default: break;
     }
 }
@@ -2097,7 +2290,7 @@ static void pintar_header(HDC dc, RECT rc)
 {
     char valCli[16], valPre[16], valFin[64];
     char subtitulo[160];
-    const char *etiquetas[3] = { "CLIENTES", "PRESTAMOS", "FINANCIADO" };
+    const char *etiquetas[3] = { "CLIENTES", "PRÉSTAMOS", "FINANCIADO" };
     const char *valores[3];
     double financiado = 0.0;
     int i;
@@ -2114,14 +2307,14 @@ static void pintar_header(HDC dc, RECT rc)
     valores[1] = valPre;
     valores[2] = valFin;
 
-    dibujar_texto(dc, fMarca, C_TITULO, 20, 14, ">_");
-    dibujar_texto(dc, fMarca, C_MUTED, 56, 14, "gestor");
+    dibujar_texto(dc, fMarca, C_TITULO, 20, 10, ">_");
+    dibujar_texto(dc, fMarca, C_MUTED, 56, 10, "gestor");
     x = 56 + ancho_texto(dc, fMarca, "gestor");
-    dibujar_texto(dc, fMarca, C_TITULO, x, 14, " prestamos");
-    snprintf(subtitulo, sizeof subtitulo, "clientes  ·  prestamos  ·  planes de pago");
-    dibujar_texto(dc, fMini, C_MUTED, 56, 44, subtitulo);
+    dibujar_texto(dc, fMarca, C_TITULO, x, 10, " préstamos");
+    snprintf(subtitulo, sizeof subtitulo, "clientes  ·  préstamos  ·  planes de pago");
+    dibujar_texto(dc, fMini, C_MUTED, 56, 40, subtitulo);
 
-    right = rc.right - 20;
+    right = rc.right - 20 - 3 * BTN_TITULO_W - 8;
     for (i = 2; i >= 0; i--) {
         int wl = ancho_texto(dc, fMini, etiquetas[i]) + (int)strlen(etiquetas[i]);
         int wv = ancho_texto(dc, fValor, valores[i]);
@@ -2130,31 +2323,32 @@ static void pintar_header(HDC dc, RECT rc)
         RECT pill;
 
         pill.left = x0 - 12;
-        pill.top = 10;
+        pill.top = 8;
         pill.right = x0 + ancho + 12;
         pill.bottom = 58;
         redondear(dc, pill, C_SUBTLE, C_BORDE, 12);
 
-        dibujar_label(dc, fMini, C_MUTED, x0, 16, etiquetas[i]);
-        dibujar_texto(dc, fValor, C_TITULO, x0, 34, valores[i]);
+        dibujar_label(dc, fMini, C_MUTED, x0, 12, etiquetas[i]);
+        dibujar_texto(dc, fValor, C_TITULO, x0, 32, valores[i]);
 
         right = x0 - 24;
         if (i > 0) linea_v(dc, right + 12, 18, 56, C_BORDE);
     }
 
-    linea_h(dc, 0, rc.right, 75, C_BORDE);
+    linea_h(dc, 0, rc.right, TITLEBAR_H - 1, C_BORDE);
 }
 
 static void pintar_panel(HDC dc, const PanelLayout *lay, int esClientes)
 {
     Cliente *c = cliente_seleccionado();
+    Prestamo *p = esClientes ? NULL : prestamo_seleccionado();
     int nPrestamos = c ? contar_prestamos_cliente(c->id) : 0;
     int cantidad = esClientes ? APP.numClientes : nPrestamos;
-    const char *titulo = esClientes ? "CLIENTES" : "PRESTAMOS";
+    const char *titulo = esClientes ? "CLIENTES" : "PRÉSTAMOS";
     const char **titulos = esClientes ? TIT_CLI : TIT_PRE;
     const int *alineacion = esClientes ? ALIN_CLI : ALIN_PRE;
     const int *anchos = esClientes ? layCli.anchoCols : layPre.anchoCols;
-    int nCols = esClientes ? 3 : 8;
+    int nCols = esClientes ? 3 : 6;
     char subtitulo[240];
     char cuenta[16];
     RECT r;
@@ -2175,7 +2369,7 @@ static void pintar_panel(HDC dc, const PanelLayout *lay, int esClientes)
         snprintf(subtitulo, sizeof subtitulo, "%s",
                  APP.numClientes ? "Cartera de clientes" : "Sin clientes registrados");
     } else if (c) {
-        snprintf(subtitulo, sizeof subtitulo, "%s  ·  %d prestamo%s",
+        snprintf(subtitulo, sizeof subtitulo, "%s  ·  %d préstamo%s",
                  c->nombre, nPrestamos, nPrestamos == 1 ? "" : "s");
     } else {
         snprintf(subtitulo, sizeof subtitulo, "Selecciona un cliente");
@@ -2189,21 +2383,52 @@ static void pintar_panel(HDC dc, const PanelLayout *lay, int esClientes)
 
     linea_h(dc, lay->panel.left + 1, lay->panel.right - 1, lay->panel.top + 56, C_BORDE);
 
+    if (!esClientes && lay->detalle.right > lay->detalle.left) {
+        const char *etiquetas[4] = { "PRECIO", "AVANCE", "FINANCIADO", "CUOTA" };
+        char vals[4][64];
+        RECT card = lay->detalle;
+        int cw, k;
+
+        for (k = 0; k < 4; k++) {
+            if (p) {
+                double v = (k == 0) ? p->precio
+                         : (k == 1) ? p->avance
+                         : (k == 2) ? prestamo_monto_financiado(p)
+                         : prestamo_cuota(p);
+                fmt_moneda(v, vals[k], sizeof vals[k]);
+            } else {
+                snprintf(vals[k], sizeof vals[k], "—");
+            }
+        }
+
+        redondear(dc, card, C_SUBTLE, C_BORDE, 12);
+        cw = (card.right - card.left - 24) / 4;
+        for (k = 0; k < 4; k++) {
+            int lx = card.left + 12 + k * cw;
+            RECT lr = { lx, card.top + 12, lx + cw, card.top + 26 };
+            RECT vr = { lx, card.top + 32, lx + cw, card.bottom - 8 };
+            dibujar_label_rect(dc, fMini, C_MUTED, lr, etiquetas[k],
+                               DT_LEFT | DT_SINGLELINE | DT_END_ELLIPSIS);
+            dibujar_texto_rect(dc, fValor, p ? C_TITULO : C_DESHABILITADO, vr, vals[k],
+                               DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
+        }
+    }
+
     x = lay->lista.left;
     for (i = 0; i < nCols; i++) {
         RECT hr;
         UINT formato = DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX | DT_END_ELLIPSIS;
         hr.left = x + 6;
-        hr.top = lay->panel.top + 57;
+        hr.top = lay->lista.top - 25;
         hr.right = x + anchos[i] - 6;
-        hr.bottom = lay->panel.top + 81;
+        hr.bottom = lay->lista.top - 1;
         if (alineacion[i]) formato |= DT_RIGHT;
         if (hr.right > hr.left) {
             dibujar_label_rect(dc, fCuerpo, C_CUERPO, hr, titulos[i], formato);
         }
         x += anchos[i];
     }
-    linea_h(dc, lay->panel.left + 1, lay->panel.right - 1, lay->panel.top + 81, C_BORDE);
+    linea_h(dc, lay->panel.left + 1, lay->panel.right - 1, lay->lista.top - 1, C_BORDE);
 
     r = lay->lista;
     InflateRect(&r, 1, 1);
@@ -2213,15 +2438,15 @@ static void pintar_panel(HDC dc, const PanelLayout *lay, int esClientes)
 
     if (esClientes) {
         if (APP.numClientes == 0) {
-            pintar_vacio(dc, lay->lista, "Sin clientes todavia",
+            pintar_vacio(dc, lay->lista, "Sin clientes todavía",
                          "Usa + Cliente para registrar el primero.");
         }
     } else if (!c) {
         pintar_vacio(dc, lay->lista, "Selecciona un cliente",
-                     "Sus prestamos apareceran aqui.");
+                     "Sus préstamos aparecerán aquí.");
     } else if (nPrestamos == 0) {
-        pintar_vacio(dc, lay->lista, "Sin prestamos registrados",
-                     "Usa + Prestamo para crear uno.");
+        pintar_vacio(dc, lay->lista, "Sin préstamos registrados",
+                     "Usa + Préstamo para crear uno.");
     }
 }
 
@@ -2243,7 +2468,7 @@ static void pintar_status(HDC dc, RECT rc)
     r.left = rc.right - 230;
     r.right = rc.right - 20;
     dibujar_texto_rect(dc, fMini, C_DESHABILITADO, r,
-                       "datos.json  ·  guardado automatico",
+                       "datos.json  ·  guardado automático",
                        DT_RIGHT | DT_SINGLELINE | DT_VCENTER | DT_END_ELLIPSIS);
 }
 
@@ -2256,6 +2481,7 @@ static void pintar_main(HWND hwnd, HDC dc)
     pintar_panel(dc, &layCli, 1);
     pintar_panel(dc, &layPre, 0);
     pintar_status(dc, rc);
+    FrameRect(dc, &rc, brBorde);
 }
 
 /* ------------------------------------------------------------------ */
@@ -2265,16 +2491,20 @@ static void pintar_main(HWND hwnd, HDC dc)
 static void crear_controles(HWND hwnd)
 {
     hListaClientes = crear_lista(hwnd, ID_LISTA_CLIENTES, 3, TIT_CLI);
-    hListaPrestamos = crear_lista(hwnd, ID_LISTA_PRESTAMOS, 8, TIT_PRE);
+    hListaPrestamos = crear_lista(hwnd, ID_LISTA_PRESTAMOS, 6, TIT_PRE);
 
-    hBtnCliAdd = crear_boton(hwnd, ID_BTN_CLI_ADD, "+ Cliente", BTN_PRIMARIO);
-    hBtnCliEdit = crear_boton(hwnd, ID_BTN_CLI_EDIT, "Editar", BTN_SECUNDARIO);
-    hBtnCliDel = crear_boton(hwnd, ID_BTN_CLI_DEL, "Eliminar", BTN_PELIGRO);
-    hBtnCliRep = crear_boton(hwnd, ID_BTN_CLI_REP, "Reporte", BTN_SECUNDARIO);
+    hBtnCliAdd = crear_boton(hwnd, ID_BTN_CLI_ADD, "+ Cliente", BTN_PRIMARIO, C_PANEL);
+    hBtnCliEdit = crear_boton(hwnd, ID_BTN_CLI_EDIT, "Editar", BTN_SECUNDARIO, C_PANEL);
+    hBtnCliDel = crear_boton(hwnd, ID_BTN_CLI_DEL, "Eliminar", BTN_PELIGRO, C_PANEL);
+    hBtnCliRep = crear_boton(hwnd, ID_BTN_CLI_REP, "Reporte", BTN_SECUNDARIO, C_PANEL);
 
-    hBtnPreAdd = crear_boton(hwnd, ID_BTN_PRE_ADD, "+ Prestamo", BTN_PRIMARIO);
-    hBtnPreRep = crear_boton(hwnd, ID_BTN_PRE_REP, "Reporte de pagos", BTN_SECUNDARIO);
-    hBtnPreDel = crear_boton(hwnd, ID_BTN_PRE_DEL, "Eliminar", BTN_PELIGRO);
+    hBtnPreAdd = crear_boton(hwnd, ID_BTN_PRE_ADD, "+ Préstamo", BTN_PRIMARIO, C_PANEL);
+    hBtnPreRep = crear_boton(hwnd, ID_BTN_PRE_REP, "Reporte de pagos", BTN_SECUNDARIO, C_PANEL);
+    hBtnPreDel = crear_boton(hwnd, ID_BTN_PRE_DEL, "Eliminar", BTN_PELIGRO, C_PANEL);
+
+    hBtnMin = crear_boton(hwnd, ID_BTN_MIN, "—", BTN_TITULO, C_FONDO);
+    hBtnMax = crear_boton(hwnd, ID_BTN_MAX, "□", BTN_TITULO, C_FONDO);
+    hBtnClose = crear_boton(hwnd, ID_BTN_CLOSE, "×", BTN_CERRAR, C_FONDO);
 }
 
 static LRESULT CALLBACK ProcMain(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
@@ -2293,8 +2523,25 @@ static LRESULT CALLBACK ProcMain(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp)
         MINMAXINFO *mm = (MINMAXINFO *)lp;
         mm->ptMinTrackSize.x = ANCHO_MINIMO;
         mm->ptMinTrackSize.y = ALTO_MINIMO;
+        ajustar_maximizado(hwnd, mm);
         return 0;
     }
+
+    case WM_NCCALCSIZE:
+        if (wp) return 0;
+        break;
+
+    case WM_NCACTIVATE:
+        return TRUE;
+
+    case WM_NCPAINT:
+        return 0;
+
+    case WM_MOUSEACTIVATE:
+        return MA_ACTIVATE;
+
+    case WM_NCHITTEST:
+        return hit_test_marco(hwnd, lp, TITLEBAR_H, 1);
 
     case WM_PAINT: {
         DobleBuffer db;
@@ -2413,6 +2660,28 @@ static void registrar_clases(void)
     RegisterClassEx(&wc);
 }
 
+static int procesar_atajo(MSG *msg)
+{
+    int ctrl, shift;
+    if (msg->message != WM_KEYDOWN) return 0;
+
+    ctrl = (GetKeyState(VK_CONTROL) & 0x8000) != 0;
+    shift = (GetKeyState(VK_SHIFT) & 0x8000) != 0;
+
+    if (ctrl && (msg->wParam == 'N' || msg->wParam == 'n')) {
+        if (shift) cmd_prestamo_nuevo();
+        else cmd_cliente_agregar();
+        return 1;
+    }
+    if (msg->wParam == VK_F2) { cmd_cliente_modificar(); return 1; }
+    if (ctrl && (msg->wParam == 'R' || msg->wParam == 'r')) { cmd_reporte_prestamo(); return 1; }
+    if (msg->wParam == VK_RETURN && GetFocus() == hListaPrestamos && prestamo_seleccionado()) {
+        cmd_reporte_prestamo();
+        return 1;
+    }
+    return 0;
+}
+
 int ejecutar_interfaz(void)
 {
     INITCOMMONCONTROLSEX icc;
@@ -2430,8 +2699,9 @@ int ejecutar_interfaz(void)
 
     registrar_clases();
 
-    hMain = CreateWindowExW(0, TXT_MAIN, L"Gestor de Prestamos",
-                            WS_OVERLAPPEDWINDOW,
+    hMain = CreateWindowExW(0, TXT_MAIN, L"Gestor de Préstamos",
+                            WS_POPUP | WS_THICKFRAME | WS_MINIMIZEBOX |
+                            WS_MAXIMIZEBOX | WS_SYSMENU,
                             CW_USEDEFAULT, CW_USEDEFAULT, ANCHO_INICIAL, ALTO_INICIAL,
                             NULL, NULL, hInst, NULL);
     if (!hMain) return 1;
@@ -2446,14 +2716,17 @@ int ejecutar_interfaz(void)
     c = cliente_seleccionado();
     if (c) {
         set_status("Cliente: %s  ·  %s", c->nombre,
-                   c->telefono[0] ? c->telefono : "sin telefono");
+                   c->telefono[0] ? c->telefono : "sin teléfono");
     } else {
         set_status("Sin clientes  ·  usa + Cliente para comenzar");
     }
 
     while (GetMessage(&msg, NULL, 0, 0) > 0) {
-        TranslateMessage(&msg);
-        DispatchMessage(&msg);
+        if (procesar_atajo(&msg)) continue;
+        if (!IsDialogMessage(hMain, &msg)) {
+            TranslateMessage(&msg);
+            DispatchMessage(&msg);
+        }
     }
     return (int)msg.wParam;
 }

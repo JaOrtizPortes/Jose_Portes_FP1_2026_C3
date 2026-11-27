@@ -7,20 +7,105 @@
 #include <math.h>
 #include <time.h>
 
+static int es_digito(char c)
+{
+    return c >= '0' && c <= '9';
+}
+
+/* Acepta montos como 520000, 520,000, 520.000, 520,000.50 o 520.000,50.
+   La coma o el punto se interpretan como miles cuando separan grupos de
+   tres digitos; en caso contrario se toman como separador decimal. */
 double parse_double(const char *s, int *ok)
 {
+    char tmp[128];
+    char norm[128];
+    char *ini;
+    char *fin;
+    char *p;
+    char *ultimoPunto = NULL;
+    char *ultimaComa = NULL;
+    char sepDecimal = 0;
+    char sepMiles = 0;
+    int puntos = 0;
+    int comas = 0;
+    int j = 0;
+    char *end = NULL;
+    double v;
+
     if (ok) *ok = 0;
     if (!s) return 0.0;
 
-    char tmp[128];
     snprintf(tmp, sizeof tmp, "%s", s);
-    for (char *p = tmp; *p; p++) {
-        if (*p == ',') *p = '.';
+
+    ini = tmp;
+    while (*ini == ' ' || *ini == '\t') ini++;
+    fin = ini + strlen(ini);
+    while (fin > ini && (fin[-1] == ' ' || fin[-1] == '\t')) fin--;
+    *fin = '\0';
+    if (ini != tmp) memmove(tmp, ini, (size_t)(fin - ini) + 1);
+    if (tmp[0] == '\0') return 0.0;
+
+    for (p = tmp; *p; p++) {
+        if (*p == '.') {
+            puntos++;
+            ultimoPunto = p;
+        } else if (*p == ',') {
+            comas++;
+            ultimaComa = p;
+        }
     }
 
-    char *end = NULL;
-    double v = strtod(tmp, &end);
-    if (end == tmp) return 0.0;
+    if (puntos > 0 && comas > 0) {
+        if (ultimoPunto > ultimaComa) {
+            sepDecimal = '.';
+            sepMiles = ',';
+        } else {
+            sepDecimal = ',';
+            sepMiles = '.';
+        }
+    } else if (puntos == 1) {
+        sepDecimal = '.';
+    } else if (comas == 1) {
+        sepDecimal = ',';
+    } else if (puntos > 1) {
+        sepMiles = '.';
+    } else if (comas > 1) {
+        sepMiles = ',';
+    }
+
+    if (sepDecimal && !sepMiles) {
+        char *sep = (sepDecimal == '.') ? ultimoPunto : ultimaComa;
+        char *q;
+        int antes = 0;
+        int despues = 0;
+        int enteroCero;
+
+        for (q = tmp; q < sep; q++) {
+            if (es_digito(*q)) antes++;
+        }
+        for (q = sep + 1; *q; q++) {
+            if (es_digito(*q)) despues++;
+        }
+
+        q = tmp;
+        if (*q == '+' || *q == '-') q++;
+        enteroCero = (antes == 1 && *q == '0');
+
+        if (despues == 3 && antes > 0 && !enteroCero) {
+            sepMiles = sepDecimal;
+            sepDecimal = 0;
+        }
+    }
+
+    for (p = tmp; *p; p++) {
+        if (sepMiles && *p == sepMiles) continue;
+        if (sepDecimal && *p == sepDecimal) norm[j++] = '.';
+        else norm[j++] = *p;
+    }
+    norm[j] = '\0';
+
+    v = strtod(norm, &end);
+    if (end == norm) return 0.0;
     while (*end == ' ' || *end == '\t') end++;
     if (*end != '\0') return 0.0;
 
@@ -48,12 +133,7 @@ double redondear2(double v)
     return round(v * 100.0) / 100.0;
 }
 
-void fmt_numero(double v, char *buf, int n)
-{
-    snprintf(buf, n, "%.2f", v);
-}
-
-void fmt_moneda(double v, char *buf, int n)
+static void fmt_agrupado(double v, char *buf, int n, int conMoneda)
 {
     char tmp[64];
     char ent[64];
@@ -84,10 +164,12 @@ void fmt_moneda(double v, char *buf, int n)
     len = (int)strlen(ent);
 
     if (neg) out[oi++] = '-';
-    out[oi++] = 'R';
-    out[oi++] = 'D';
-    out[oi++] = '$';
-    out[oi++] = ' ';
+    if (conMoneda) {
+        out[oi++] = 'R';
+        out[oi++] = 'D';
+        out[oi++] = '$';
+        out[oi++] = ' ';
+    }
 
     for (i = start; i < len; i++) {
         int rest = len - i - 1;
@@ -98,6 +180,16 @@ void fmt_moneda(double v, char *buf, int n)
 
     strcat(out, dec);
     snprintf(buf, n, "%s", out);
+}
+
+void fmt_numero(double v, char *buf, int n)
+{
+    fmt_agrupado(v, buf, n, 0);
+}
+
+void fmt_moneda(double v, char *buf, int n)
+{
+    fmt_agrupado(v, buf, n, 1);
 }
 
 static int dias_mes(int mes, int anio)
