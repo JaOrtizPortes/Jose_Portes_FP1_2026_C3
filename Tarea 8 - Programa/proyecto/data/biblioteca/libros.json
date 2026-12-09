@@ -1,0 +1,125 @@
+{
+  "esquema": 1,
+  "items": [
+    {
+      "id": "LIB-0001",
+      "isbn": "978-84-376-0494-7",
+      "titulo": "Cien anos de soledad",
+      "autor": "Gabriel Garcia Marquez",
+      "editorial": "Sudamericana",
+      "anio": 1967,
+      "categoria": "Novela",
+      "ubicacion": "A-01",
+      "ejemplares": 3,
+      "disponibles": 2
+    },
+    {
+      "id": "LIB-0002",
+      "isbn": "978-84-376-0219-6",
+      "titulo": "Rayuela",
+      "autor": "Julio Cortazar",
+      "editorial": "Sudamericana",
+      "anio": 1963,
+      "categoria": "Novela",
+      "ubicacion": "A-02",
+      "ejemplares": 2,
+      "disponibles": 2
+    },
+    {
+      "id": "LIB-0003",
+      "isbn": "978-950-04-0195-7",
+      "titulo": "Ficciones",
+      "autor": "Jorge Luis Borges",
+      "editorial": "Emece",
+      "anio": 1944,
+      "categoria": "Cuento",
+      "ubicacion": "A-03",
+      "ejemplares": 2,
+      "disponibles": 2
+    },
+    {
+      "id": "LIB-0004",
+      "isbn": "978-84-01-32424-4",
+      "titulo": "La casa de los espiritus",
+      "autor": "Isabel Allende",
+      "editorial": "Plaza y Janes",
+      "anio": 1982,
+      "categoria": "Novela",
+      "ubicacion": "A-04",
+      "ejemplares": 2,
+      "disponibles": 2
+    },
+    {
+      "id": "LIB-0005",
+      "isbn": "978-958-06-0001-1",
+      "titulo": "El amor en los tiempos del colera",
+      "autor": "Gabriel Garcia Marquez",
+      "editorial": "Oveja Negra",
+      "anio": 1985,
+      "categoria": "Novela",
+      "ubicacion": "A-05",
+      "ejemplares": 1,
+      "disponibles": 1
+    },
+    {
+      "id": "LIB-0006",
+      "isbn": "978-013-110163-0",
+      "titulo": "El lenguaje de programacion C",
+      "autor": "Brian Kernighan y Dennis Ritchie",
+      "editorial": "Prentice Hall",
+      "anio": 1988,
+      "categoria": "Informatica",
+      "ubicacion": "B-01",
+      "ejemplares": 4,
+      "disponibles": 4
+    },
+    {
+      "id": "LIB-0007",
+      "isbn": "978-013-034747-3",
+      "titulo": "Estructuras de datos en C",
+      "autor": "Aaron Tenenbaum",
+      "editorial": "Prentice Hall",
+      "anio": 1990,
+      "categoria": "Informatica",
+      "ubicacion": "B-02",
+      "ejemplares": 3,
+      "disponibles": 3
+    },
+    {
+      "id": "LIB-0008",
+      "isbn": "978-607-522-267-1",
+      "titulo": "Calculo de una variable",
+      "autor": "James Stewart",
+      "editorial": "Cengage",
+      "anio": 2012,
+      "categoria": "Matematica",
+      "ubicacion": "C-01",
+      "ejemplares": 5,
+      "disponibles": 5
+    },
+    {
+      "id": "LIB-0009",
+      "isbn": "978-9945-07-001-3",
+      "titulo": "Manual de historia dominicana",
+      "autor": "Frank Moya Pons",
+      "editorial": "Caribe",
+      "anio": 2008,
+      "categoria": "Historia",
+      "ubicacion": "D-01",
+      "ejemplares": 2,
+      "disponibles": 2
+    },
+    {
+      "id": "LIB-0010",
+      "isbn": "978-84-9838-449-1",
+      "titulo": "El principito",
+      "autor": "Antoine de Saint-Exupery",
+      "editorial": "Salamandra",
+      "anio": 1943,
+      "categoria": "Infantil",
+      "ubicacion": "E-01",
+      "ejemplares": 6,
+      "disponibles": 6
+    }
+  ]
+}

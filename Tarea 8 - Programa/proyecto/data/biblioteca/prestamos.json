@@ -1,0 +1,77 @@
+{
+  "esquema": 1,
+  "items": [
+    {
+      "id": "PRE-0001",
+      "libro_id": "LIB-0001",
+      "estudiante_id": "EST-0001",
+      "empleado_id": "EMP-0001",
+      "f_prestamo": "2026-11-09",
+      "f_limite": "2026-11-16",
+      "devuelto": true,
+      "f_devolucion": "2026-11-30",
+      "multa": 350,
+      "obs": ""
+    },
+    {
+      "id": "PRE-0002",
+      "libro_id": "LIB-0006",
+      "estudiante_id": "EST-0002",
+      "empleado_id": "EMP-0002",
+      "f_prestamo": "2026-10-30",
+      "f_limite": "2026-11-06",
+      "devuelto": true,
+      "f_devolucion": "2026-11-04",
+      "multa": 0,
+      "obs": ""
+    },
+    {
+      "id": "PRE-0003",
+      "libro_id": "LIB-0002",
+      "estudiante_id": "EST-0003",
+      "empleado_id": "EMP-0001",
+      "f_prestamo": "2026-11-26",
+      "f_limite": "2026-12-03",
+      "devuelto": true,
+      "f_devolucion": "2026-11-30",
+      "multa": 0,
+      "obs": ""
+    },
+    {
+      "id": "PRE-0004",
+      "libro_id": "LIB-0008",
+      "estudiante_id": "EST-0004",
+      "empleado_id": "EMP-0002",
+      "f_prestamo": "2026-10-20",
+      "f_limite": "2026-10-27",
+      "devuelto": true,
+      "f_devolucion": "2026-10-30",
+      "multa": 75,
+      "obs": ""
+    },
+    {
+      "id": "PRE-0005",
+      "libro_id": "LIB-0001",
+      "estudiante_id": "EST-0002",
+      "empleado_id": "EMP-0001",
+      "f_prestamo": "2026-11-24",
+      "f_limite": "2026-12-01",
+      "devuelto": true,
+      "f_devolucion": "2026-11-30",
+      "multa": 0,
+      "obs": ""
+    },
+    {
+      "id": "PRE-0006",
+      "libro_id": "LIB-0001",
+      "estudiante_id": "EST-0001",
+      "empleado_id": "EMP-0001",
+      "f_prestamo": "2026-11-30",
+      "f_limite": "2026-12-07",
+      "devuelto": false,
+      "f_devolucion": null,
+      "multa": 0,
+      "obs": ""
+    }
+  ]
+}

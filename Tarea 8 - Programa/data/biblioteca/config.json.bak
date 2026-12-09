@@ -1,0 +1,12 @@
+{
+  "esquema": 1,
+  "nombre": "Biblioteca Escolar",
+  "moneda": "RD$",
+  "dias_prestamo": 7,
+  "max_prestamos": 3,
+  "multa_por_dia": 25,
+  "sig_libro": 11,
+  "sig_est": 7,
+  "sig_emp": 4,
+  "sig_pre": 6
+}

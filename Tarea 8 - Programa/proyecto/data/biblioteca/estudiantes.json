@@ -1,0 +1,71 @@
+{
+  "esquema": 1,
+  "items": [
+    {
+      "id": "EST-0001",
+      "matricula": "2023-0451",
+      "nombres": "Ana Maria",
+      "apellidos": "Pena Jimenez",
+      "carrera": "Ingenieria de Software",
+      "semestre": 6,
+      "email": "ana.pena@correo.edu.do",
+      "telefono": "809-555-0101",
+      "activo": true
+    },
+    {
+      "id": "EST-0002",
+      "matricula": "2022-1180",
+      "nombres": "Luis Alberto",
+      "apellidos": "Ramirez Soto",
+      "carrera": "Medicina",
+      "semestre": 8,
+      "email": "luis.ramirez@correo.edu.do",
+      "telefono": "829-555-0142",
+      "activo": true
+    },
+    {
+      "id": "EST-0003",
+      "matricula": "2024-0032",
+      "nombres": "Carla Michelle",
+      "apellidos": "Ortiz Nunez",
+      "carrera": "Derecho",
+      "semestre": 2,
+      "email": "carla.ortiz@correo.edu.do",
+      "telefono": "849-555-0173",
+      "activo": true
+    },
+    {
+      "id": "EST-0004",
+      "matricula": "2021-0977",
+      "nombres": "Jose Manuel",
+      "apellidos": "Herrera Diaz",
+      "carrera": "Contabilidad",
+      "semestre": 10,
+      "email": "jose.herrera@correo.edu.do",
+      "telefono": "809-555-0188",
+      "activo": true
+    },
+    {
+      "id": "EST-0005",
+      "matricula": "2025-0014",
+      "nombres": "Yudelka",
+      "apellidos": "Santana Mercedes",
+      "carrera": "Educacion",
+      "semestre": 1,
+      "email": "yudelka.santana@correo.edu.do",
+      "telefono": "809-555-0199",
+      "activo": true
+    },
+    {
+      "id": "EST-0006",
+      "matricula": "2020-0771",
+      "nombres": "Pedro Antonio",
+      "apellidos": "Guzman Reyes",
+      "carrera": "Ingenieria Civil",
+      "semestre": 12,
+      "email": "pedro.guzman@correo.edu.do",
+      "telefono": "809-555-0120",
+      "activo": false
+    }
+  ]
+}

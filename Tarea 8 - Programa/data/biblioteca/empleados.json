@@ -1,0 +1,38 @@
+{
+  "esquema": 1,
+  "items": [
+    {
+      "id": "EMP-0001",
+      "codigo": "BIB-001",
+      "nombres": "Rosa Elena",
+      "apellidos": "Martinez Cruz",
+      "cargo": "Bibliotecaria",
+      "area": "Circulacion",
+      "email": "rosa.martinez@biblio.edu.do",
+      "telefono": "809-555-0201",
+      "activo": true
+    },
+    {
+      "id": "EMP-0002",
+      "codigo": "BIB-002",
+      "nombres": "Miguel Angel",
+      "apellidos": "Torres Perez",
+      "cargo": "Auxiliar",
+      "area": "Circulacion",
+      "email": "miguel.torres@biblio.edu.do",
+      "telefono": "809-555-0202",
+      "activo": true
+    },
+    {
+      "id": "EMP-0003",
+      "codigo": "BIB-003",
+      "nombres": "Laura Isabel",
+      "apellidos": "Fernandez Gomez",
+      "cargo": "Encargada",
+      "area": "Referencia",
+      "email": "laura.fernandez@biblio.edu.do",
+      "telefono": "809-555-0203",
+      "activo": true
+    }
+  ]
+}
